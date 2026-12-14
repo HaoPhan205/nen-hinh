@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nén hình</title>
-<meta name="claude:search" content="Công cụ nén ảnh hàng loạt chạy ngay trong trình duyệt. Chọn hoặc kéo cả thư mục ảnh vào, chỉnh định dạng, chất lượng và kích thước tối đa, xem dung lượng trước và sau của từng ảnh rồi tải về file ZIP giữ nguyên cấu trúc thư mục. Giao diện sáng tối, chữ tiếng Việt, tương tự TinyPNG hoặc Squoosh.">
-<meta name="description" content="Nén ảnh hàng loạt ngay trong trình duyệt. Chọn hoặc kéo cả thư mục ảnh vào, chỉnh định dạng, chất lượng, kích thước rồi tải về ZIP giữ nguyên cấu trúc thư mục. Ảnh không rời khỏi máy bạn.">
+<meta name="claude:search" content="Công cụ nén ảnh hàng loạt chạy ngay trong trình duyệt. Chọn hoặc kéo cả thư mục ảnh hoặc PDF vào, chỉnh định dạng, chất lượng và kích thước tối đa, xem dung lượng trước và sau của từng tệp rồi tải về file ZIP giữ nguyên cấu trúc thư mục. Mỗi trang PDF được chuyển thành một ảnh. Giao diện sáng tối, chữ tiếng Việt, tương tự TinyPNG hoặc Squoosh.">
+<meta name="description" content="Nén ảnh hàng loạt và chuyển PDF thành ảnh ngay trong trình duyệt. Chọn hoặc kéo cả thư mục ảnh hoặc PDF vào, chỉnh định dạng, chất lượng, kích thước rồi tải về ZIP giữ nguyên cấu trúc thư mục. Ảnh không rời khỏi máy bạn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@ h1{margin:0;font:800 clamp(52px,9vw,96px)/.86 var(--display);font-variation-sett
 <div class="wrap">
 <header class="top">
   <h1>Nén hình</h1>
-  <p class="lede"><b>Chọn cả thư mục ảnh</b>, nén hàng loạt rồi tải về ZIP giữ nguyên cấu trúc thư mục. Mọi thứ chạy trong trình duyệt, ảnh không rời khỏi máy bạn.</p>
+  <p class="lede"><b>Chọn cả thư mục ảnh hoặc PDF</b>, nén hàng loạt rồi tải về ZIP giữ nguyên cấu trúc thư mục. Mọi thứ chạy trong trình duyệt, ảnh không rời khỏi máy bạn.</p>
 </header>
 
 <style>
@@ -85,7 +85,7 @@ h1{margin:0;font:800 clamp(52px,9vw,96px)/.86 var(--display);font-variation-sett
   <svg class="ico" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14a3 3 0 0 1 3-3h10l4 5h18a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M24 22v10m-4-4 4 4 4-4"/></svg>
   <div>
     <h2>Kéo thư mục ảnh vào đây</h2>
-    <p>Quét luôn các thư mục con. Nhận JPEG, PNG, WebP, GIF, AVIF và BMP. Cũng có thể dán ảnh bằng Ctrl+V.</p>
+    <p>Quét luôn các thư mục con. Nhận JPEG, PNG, WebP, GIF, AVIF, BMP và PDF (mỗi trang PDF thành một ảnh). Cũng có thể dán ảnh bằng Ctrl+V.</p>
     <div class="btns">
       <button class="btn primary" id="btnDir" type="button">Chọn thư mục</button>
       <button class="btn" id="btnFiles" type="button">Chọn ảnh lẻ</button>
@@ -93,7 +93,7 @@ h1{margin:0;font:800 clamp(52px,9vw,96px)/.86 var(--display);font-variation-sett
     <p class="note" id="note" role="status" aria-live="polite"></p>
   </div>
   <input type="file" id="pickDir" class="sr" webkitdirectory multiple tabindex="-1" aria-hidden="true">
-  <input type="file" id="pickFiles" class="sr" accept="image/*,.heic,.heif,.avif" multiple tabindex="-1" aria-hidden="true">
+  <input type="file" id="pickFiles" class="sr" accept="image/*,.heic,.heif,.avif,application/pdf,.pdf" multiple tabindex="-1" aria-hidden="true">
 </section>
 
 <style>
@@ -155,6 +155,17 @@ select{width:100%;min-height:40px;padding:8px 10px;border-radius:10px;border:1px
       <option value="1024">1024 px</option>
       <option value="800">800 px</option>
     </select>
+  </div>
+  <div id="dpiWrap" hidden>
+    <label class="lbl" for="dpi">Độ phân giải PDF</label>
+    <select id="dpi">
+      <option value="72">72 DPI · nhỏ nhất, xem trên màn hình</option>
+      <option value="96">96 DPI · màn hình</option>
+      <option value="150" selected>150 DPI · đọc rõ chữ</option>
+      <option value="200">200 DPI · nét hơn</option>
+      <option value="300">300 DPI · để in</option>
+    </select>
+    <p class="hint">Mỗi trang PDF thành một ảnh. PDF dạng chữ thường nhẹ hơn ảnh nên dung lượng có thể tăng, PDF scan thì thường giảm. Chọn Giữ nguyên sẽ xuất JPEG.</p>
   </div>
   <label class="check"><input type="checkbox" id="keep" checked><span>Giữ bản gốc nếu bản nén không nhỏ hơn</span></label>
   <p class="fine">Ảnh được nén lại sẽ mất dữ liệu EXIF, gồm cả vị trí GPS. Ảnh giữ bản gốc thì không đổi. PNG trong suốt khi xuất JPEG sẽ có nền trắng.</p>
@@ -244,14 +255,14 @@ const $ = s => document.querySelector(s);
 const el = {
   drop:$('#drop'), note:$('#note'), list:$('#list'), empty:$('#empty'), fig:$('#fig'), figL:$('#figL'), sumLine:$('#sumLine'),
   zip:$('#btnZip'), clear:$('#btnClear'), prog:$('#prog'), progFill:$('#progFill'),
-  q:$('#q'), qv:$('#qv'), dim:$('#dim'), keep:$('#keep'), pngHint:$('#pngHint'),
+  q:$('#q'), qv:$('#qv'), dim:$('#dim'), dpi:$('#dpi'), dpiWrap:$('#dpiWrap'), keep:$('#keep'), pngHint:$('#pngHint'),
   pickDir:$('#pickDir'), pickFiles:$('#pickFiles'), presets:[...document.querySelectorAll('#presets .chip')]
 };
 
 const supports = { webp: (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })() };
 if (!supports.webp) { const w = $('#fmtWebp'); w.disabled = true; w.nextElementSibling.nextElementSibling.textContent = 'Trình duyệt này chưa hỗ trợ'; }
 
-const state = { items: [], ver: 0, dirty: false, settings: { format: 'keep', quality: 80, maxDim: 0, keepSmaller: true } };
+const state = { items: [], ver: 0, dirty: false, settings: { format: 'keep', quality: 80, maxDim: 0, keepSmaller: true, pdfDpi: 150 } };
 let nextId = 1, running = false, debounceT = 0, dl = null;
 
 /* ---------- định dạng số ---------- */
@@ -265,7 +276,9 @@ function say(msg, isErr) { el.note.textContent = msg; el.note.classList.toggle('
 
 /* ---------- loại ảnh ---------- */
 const IMG_EXT = /\.(jpe?g|png|webp|gif|avif|bmp|heic|heif)$/i;
+const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 const isImage = f => /^image\/(jpe?g|pjpeg|png|webp|gif|avif|bmp|heic|heif)$/i.test(f.type) || IMG_EXT.test(f.name);
+const isSupported = f => isPdf(f) || isImage(f);
 function srcType(f) {
   let t = (f.type || '').toLowerCase();
   if (t === 'image/jpg' || t === 'image/pjpeg') t = 'image/jpeg';
@@ -309,20 +322,20 @@ function addEntries(entries) {
   let skipped = 0, dup = 0; const fresh = [];
   const seen = new Set(state.items.map(i => i.key));
   for (const { file, path } of entries) {
-    if (!isImage(file)) { skipped++; continue; }
+    if (!isSupported(file)) { skipped++; continue; }
     const key = path + '|' + file.size + '|' + file.lastModified;
     if (seen.has(key)) { dup++; continue; }
     seen.add(key);
-    fresh.push({ id: nextId++, key, file, path, origSize: file.size, w: 0, h: 0, status: 'queued', ver: -1, res: null, thumb: null, sample: false, error: '' });
+    fresh.push({ id: nextId++, key, file, path, kind: isPdf(file) ? 'pdf' : 'img', pages: 0, progress: 0, pdfDoc: null, origSize: file.size, w: 0, h: 0, status: 'queued', ver: -1, res: null, thumb: null, sample: false, error: '' });
   }
   if (!fresh.length) {
-    say(entries.length ? 'Không thấy ảnh nào để thêm' + (skipped ? ` (bỏ qua ${skipped} tệp không phải ảnh).` : '.') : 'Không đọc được tệp nào. Thử bấm Chọn thư mục.', true);
+    say(entries.length ? 'Không thấy ảnh nào để thêm' + (skipped ? ` (bỏ qua ${skipped} tệp không phải ảnh hoặc PDF).` : '.') : 'Không đọc được tệp nào. Thử bấm Chọn thư mục.', true);
     return;
   }
   removeWhere(i => i.sample);
   fresh.forEach(it => { state.items.push(it); el.list.appendChild(buildRow(it)); updateRow(it); });
   const parts = [`Đã thêm ${fresh.length} ảnh`];
-  if (skipped) parts.push(`bỏ qua ${skipped} tệp không phải ảnh`);
+  if (skipped) parts.push(`bỏ qua ${skipped} tệp không phải ảnh hoặc PDF`);
   if (dup) parts.push(`${dup} ảnh trùng`);
   say(parts.join(', ') + '.');
   refresh(); kick();
@@ -398,7 +411,8 @@ async function makeThumb(d) {
   const b = await toBlob(c, 'image/jpeg', .72);
   return b ? URL.createObjectURL(b) : null;
 }
-async function processItem(it, s) {
+async function processItem(it, s, ver) {
+  if (it.kind === 'pdf') return processPdf(it, s, ver);
   const d = await decode(it.file);
   try {
     const sw = d.width, sh = d.height;
@@ -417,6 +431,60 @@ async function processItem(it, s) {
     return { blob, size: blob.size, type: kept ? srcType(it.file) : type, w: tw, h: th, kept };
   } finally { d.close(); }
 }
+/* ---------- PDF thành ảnh (pdf.js nạp khi cần) ---------- */
+const PDFJS_VER = '3.11.174';
+const PDF_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+const PDF_DATA = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/';
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromise) pdfjsPromise = new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = PDF_CDN + 'pdf.min.js';
+    sc.onload = () => { if (!window.pdfjsLib) { pdfjsPromise = null; rej(new Error('Không khởi tạo được thư viện đọc PDF.')); return; } window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_CDN + 'pdf.worker.min.js'; res(window.pdfjsLib); };
+    sc.onerror = () => { pdfjsPromise = null; rej(new Error('Không tải được thư viện đọc PDF. Kiểm tra kết nối mạng rồi thử lại.')); };
+    document.head.appendChild(sc);
+  });
+  return pdfjsPromise;
+}
+async function getPdfDoc(it) {
+  if (it.pdfDoc) return it.pdfDoc;
+  const lib = await loadPdfjs();
+  const data = new Uint8Array(await it.file.arrayBuffer());
+  try {
+    it.pdfDoc = await lib.getDocument({ data, cMapUrl: PDF_DATA + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDF_DATA + 'standard_fonts/' }).promise;
+  } catch (e) {
+    if (e && e.name === 'PasswordException') throw new Error('PDF này có mật khẩu, app chưa mở được.');
+    if (e && e.name === 'InvalidPDFException') throw new Error('Tệp PDF bị lỗi hoặc không phải PDF hợp lệ.');
+    throw new Error('Không đọc được PDF này' + (e && e.message ? ': ' + e.message : '.'));
+  }
+  return it.pdfDoc;
+}
+async function processPdf(it, s, ver) {
+  const doc = await getPdfDoc(it);
+  it.pages = doc.numPages;
+  const type = s.format === 'keep' ? 'image/jpeg' : pickType(it.file, s.format);
+  const pages = []; let total = 0;
+  for (let n = 1; n <= doc.numPages; n++) {
+    if (ver !== state.ver) return null;
+    it.progress = n - 1; updateRow(it);
+    const page = await doc.getPage(n);
+    const base = page.getViewport({ scale: s.pdfDpi / 72 });
+    const cap = s.maxDim > 0 ? Math.min(s.maxDim, 9000) : 9000;
+    const k = Math.min(1, cap / Math.max(base.width, base.height));
+    const vp = page.getViewport({ scale: (s.pdfDpi / 72) * k });
+    const w = Math.max(1, Math.round(vp.width)), h = Math.max(1, Math.round(vp.height));
+    const canvas = mk(w, h), g = canvas.getContext('2d');
+    await page.render({ canvasContext: g, viewport: vp, background: '#ffffff' }).promise;
+    if (n === 1 && !it.thumb) it.thumb = await makeThumb({ src: canvas, width: w, height: h });
+    const blob = await encode(canvas, type, s.quality);
+    canvas.width = canvas.height = 1; page.cleanup();
+    if (!blob) throw new Error('Không xuất được trang ' + n + '. Thử giảm độ phân giải PDF.');
+    pages.push({ blob, size: blob.size, w, h }); total += blob.size;
+    await new Promise(r => setTimeout(r, 0));
+  }
+  it.progress = doc.numPages;
+  return { pages, size: total, type, w: pages[0].w, h: pages[0].h, kept: false, dpi: s.pdfDpi };
+}
 function kick() { if (!running) pump(); }
 async function pump() {
   running = true;
@@ -427,7 +495,7 @@ async function pump() {
       const ver = state.ver, s = { ...state.settings };
       it.status = 'working'; updateRow(it); refresh();
       let r = null, err = '';
-      try { r = await processItem(it, s); } catch (e) { err = (e && e.message) || 'Không xử lý được ảnh này.'; }
+      try { r = await processItem(it, s, ver); } catch (e) { err = (e && e.message) || 'Không xử lý được ảnh này.'; }
       if (!state.items.includes(it)) continue;
       if (ver !== state.ver) { it.status = it.res ? 'done' : 'queued'; updateRow(it); continue; }
       if (r) { it.res = r; it.status = 'done'; it.error = ''; } else { it.res = null; it.status = 'error'; it.error = err; }
@@ -455,10 +523,10 @@ function buildRow(it) {
   r.dir.textContent = slash >= 0 ? it.path.slice(0, slash + 1) : '';
   r.base.textContent = it.path.slice(slash + 1);
   r.li.title = it.path;
-  r.tag.hidden = !it.sample;
-  r.dlb.setAttribute('aria-label', 'Tải ảnh ' + it.path.slice(slash + 1));
+  r.tag.hidden = !(it.sample || it.kind === 'pdf'); r.tag.textContent = it.kind === 'pdf' ? 'PDF' : 'Ảnh mẫu';
+  r.dlb.setAttribute('aria-label', (it.kind === 'pdf' ? 'Tải các trang ảnh của ' : 'Tải ảnh ') + it.path.slice(slash + 1));
   r.rm.setAttribute('aria-label', 'Bỏ ảnh ' + it.path.slice(slash + 1));
-  r.dlb.addEventListener('click', () => { if (it.res) saveFile(outName(it, false), it.res.blob); });
+  r.dlb.addEventListener('click', () => downloadItem(it));
   r.rm.addEventListener('click', () => { removeWhere(i => i === it); refresh(); });
   refs.set(it.id, r);
   return li;
@@ -472,12 +540,12 @@ function updateRow(it) {
   r.before.textContent = fmtSize(it.origSize);
   r.dlb.disabled = !(it.status === 'done' && it.res);
   if (it.status === 'queued') { r.meta.textContent = 'Đang chờ nén…'; r.after.textContent = ''; r.pct.textContent = '…'; r.pct.dataset.k = 'none'; r.fill.style.width = '0'; return; }
-  if (it.status === 'working') { r.meta.textContent = 'Đang nén…'; r.pct.textContent = '…'; r.pct.dataset.k = 'none'; return; }
+  if (it.status === 'working') { r.meta.textContent = it.kind === 'pdf' ? `Đang chuyển trang ${Math.min(it.progress + 1, it.pages || it.progress + 1)}/${it.pages || '…'}…` : 'Đang nén…'; r.pct.textContent = '…'; r.pct.dataset.k = 'none'; return; }
   if (it.status === 'error') { r.meta.textContent = it.error; r.meta.style.whiteSpace = 'normal'; r.after.textContent = ''; r.pct.textContent = 'Lỗi'; r.pct.dataset.k = 'err'; r.fill.style.width = '100%'; return; }
   r.meta.style.whiteSpace = '';
-  const x = it.res, from = TYPE_NAME[srcType(it.file)] || '?', to = TYPE_NAME[x.type];
+  const x = it.res, from = it.kind === 'pdf' ? 'PDF' : (TYPE_NAME[srcType(it.file)] || '?'), to = TYPE_NAME[x.type];
   const dims = (x.w !== it.w || x.h !== it.h) ? `${it.w}×${it.h} → ${x.w}×${x.h}` : `${it.w}×${it.h}`;
-  r.meta.textContent = dims + ' · ' + (from === to ? to : `${from} → ${to}`) + (x.kept ? ' · giữ bản gốc' : '');
+  r.meta.textContent = it.kind === 'pdf' ? `${x.pages.length} trang · ${x.w}×${x.h} px · ${x.dpi} DPI · ${to}` : dims + ' · ' + (from === to ? to : `${from} → ${to}`) + (x.kept ? ' · giữ bản gốc' : '');
   r.after.textContent = fmtSize(x.size);
   const ratio = x.size / it.origSize, saved = Math.round((1 - ratio) * 100);
   r.fill.style.width = Math.max(2, Math.min(100, ratio * 100)) + '%';
@@ -491,6 +559,7 @@ function removeWhere(fn) {
     if (!fn(it)) return true;
     const r = refs.get(it.id); if (r) { r.li.remove(); refs.delete(it.id); }
     if (it.thumb) URL.revokeObjectURL(it.thumb);
+    if (it.pdfDoc) { try { it.pdfDoc.destroy(); } catch (e) { /* bỏ qua */ } }
     return false;
   });
 }
@@ -505,13 +574,22 @@ function refresh() {
   if (done.length && o > 0) {
     const p = Math.round((1 - n / o) * 100);
     el.fig.textContent = (p > 0 ? '−' : p < 0 ? '+' : '') + Math.abs(p) + '%'; el.fig.classList.remove('none');
-    el.figL.textContent = p > 0 ? `đã giảm ${fmtSize(o - n)}` : 'không giảm được thêm';
+    el.figL.textContent = p > 0 ? `đã giảm ${fmtSize(o - n)}` : p < 0 ? `đã tăng ${fmtSize(n - o)}` : 'dung lượng không đổi';
   } else { el.fig.textContent = '—'; el.fig.classList.add('none'); el.figL.textContent = 'dung lượng đã giảm'; }
   const dirs = new Set(items.map(i => { const k = i.path.lastIndexOf('/'); return k > 0 ? i.path.slice(0, k) : ''; }).filter(Boolean));
   let line;
   if (!total) line = 'Chưa có ảnh nào';
-  else if (pending) line = `Đang nén ${total - pending}/${total} ảnh…`;
-  else line = `${total} ảnh${dirs.size ? ' · ' + dirs.size + ' thư mục' : ''} · ${fmtSize(o)} → ${fmtSize(n)}`;
+  else if (pending) line = `Đang xử lý ${total - pending}/${total} tệp…`;
+  else {
+    const nImg = items.filter(i => i.kind !== 'pdf').length, nPdf = total - nImg;
+    const pg = items.reduce((a, i) => a + (i.kind === 'pdf' && i.res ? i.res.pages.length : 0), 0);
+    const parts = [];
+    if (nImg) parts.push(nImg + ' ảnh');
+    if (nPdf) parts.push(nPdf + ' PDF' + (pg ? ' · ' + pg + ' trang' : ''));
+    if (dirs.size) parts.push(dirs.size + ' thư mục');
+    parts.push(fmtSize(o) + ' → ' + fmtSize(n));
+    line = parts.join(' · ');
+  }
   el.sumLine.textContent = line;
   el.prog.hidden = !pending;
   el.progFill.style.width = total ? ((total - pending) / total * 100) + '%' : '0';
@@ -520,6 +598,7 @@ function refresh() {
   updateHint();
 }
 function updateHint() {
+  el.dpiWrap.hidden = !state.items.some(i => i.kind === 'pdf');
   const f = state.settings.format;
   const png = f === 'png' || (f === 'keep' && state.items.some(i => srcType(i.file) === 'image/png'));
   el.pngHint.hidden = !png;
@@ -543,6 +622,7 @@ function setQuality(v) {
 el.q.addEventListener('input', () => { setQuality(+el.q.value); settingsChanged(); });
 el.presets.forEach(b => b.addEventListener('click', () => { setQuality(+b.dataset.q); settingsChanged(); }));
 el.dim.addEventListener('change', () => { state.settings.maxDim = +el.dim.value; settingsChanged(); });
+el.dpi.addEventListener('change', () => { state.settings.pdfDpi = +el.dpi.value; settingsChanged(); });
 el.keep.addEventListener('change', () => { state.settings.keepSmaller = el.keep.checked; settingsChanged(); });
 setQuality(80);
 
@@ -563,6 +643,23 @@ function outName(it, forZip) {
   const ext = '.' + EXT[it.res.type];
   return forZip ? base + ext : base.split('/').pop() + '-nen' + ext;
 }
+function pdfPageName(it, i, forZip) {
+  const base = it.path.replace(/\.[^./]+$/, '');
+  const num = String(i + 1).padStart(Math.max(3, String(it.res.pages.length).length), '0');
+  const ext = EXT[it.res.type];
+  return forZip ? `${base}/trang-${num}.${ext}` : `${base.split('/').pop()}-trang-${num}.${ext}`;
+}
+async function downloadItem(it) {
+  if (!it.res) return;
+  if (it.kind !== 'pdf') { saveFile(outName(it, false), it.res.blob); return; }
+  const pages = it.res.pages;
+  if (pages.length === 1) { saveFile(pdfPageName(it, 0, false), pages[0].blob); return; }
+  if (!window.JSZip) { say('Không tải được thư viện ZIP. Kiểm tra kết nối mạng rồi tải lại trang.', true); return; }
+  const zip = new JSZip();
+  pages.forEach((p, i) => zip.file(pdfPageName(it, i, false), p.blob));
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+  await saveFile(it.path.split('/').pop().replace(/\.pdf$/i, '') + '.zip', blob);
+}
 function uniq(p, used) {
   let q = p, i = 1;
   while (used.has(q.toLowerCase())) q = p.replace(/(\.[^./]+)?$/, `-${i++}$1`);
@@ -577,7 +674,7 @@ el.zip.addEventListener('click', async () => {
   const label = el.zip.textContent;
   try {
     const zip = new JSZip(), used = new Set();
-    done.forEach(it => zip.file(uniq(outName(it, true), used), it.res.blob));
+    done.forEach(it => { if (it.kind === 'pdf') it.res.pages.forEach((p, i) => zip.file(uniq(pdfPageName(it, i, true), used), p.blob)); else zip.file(uniq(outName(it, true), used), it.res.blob); });
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, m => { el.zip.textContent = 'Đang gói ' + Math.round(m.percent) + '%'; });
     await saveFile('anh-da-nen.zip', blob);
   } catch (e) { say('Không tạo được file ZIP: ' + (e.message || e), true); }
@@ -608,7 +705,7 @@ async function makeSample() {
 refresh();
 makeSample().then(file => {
   if (state.items.length) return;
-  const it = { id: nextId++, key: 'sample', file, path: 'anh-mau/hoang-hon.jpg', origSize: file.size, w: 0, h: 0, status: 'queued', ver: -1, res: null, thumb: null, sample: true, error: '' };
+  const it = { id: nextId++, key: 'sample', file, path: 'anh-mau/hoang-hon.jpg', origSize: file.size, w: 0, h: 0, status: 'queued', ver: -1, res: null, thumb: null, sample: true, error: '', kind: 'img', pages: 0, progress: 0, pdfDoc: null };
   state.items.push(it); el.list.appendChild(buildRow(it)); updateRow(it); refresh(); kick();
 }).catch(() => {});
 })();

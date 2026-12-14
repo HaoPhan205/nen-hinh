@@ -5,7 +5,8 @@ Web app nén ảnh hàng loạt chạy hoàn toàn trong trình duyệt. Ảnh k
 - Chọn hoặc kéo cả thư mục ảnh vào, app quét luôn các thư mục con
 - Xuất JPEG, WebP hoặc PNG, chỉnh chất lượng và cạnh dài tối đa
 - PNG được giảm số màu khi hạ chất lượng (UPNG.js), mức 100 giữ nguyên chi tiết
-- Tải từng ảnh hoặc tải tất cả thành ZIP giữ nguyên cấu trúc thư mục
+- Nhận cả file PDF: mỗi trang thành một ảnh theo DPI chọn (72 đến 300), nén cùng cài đặt (pdf.js)
+- Tải từng ảnh hoặc tải tất cả thành ZIP giữ nguyên cấu trúc thư mục, trang PDF nằm trong thư mục mang tên file
 
 ## Chạy thử
 
